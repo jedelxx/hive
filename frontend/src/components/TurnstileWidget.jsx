@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
 
-const SITE_KEY =
-  import.meta.env.VITE_TURNSTILE_SITE_KEY;
+const SITE_KEY = import.meta.env.VITE_TURNSTILE_SITE_KEY;
 const SCRIPT_ID = "cloudflare-turnstile-script";
 
 export default function TurnstileWidget({
   onTokenChange,
   onError,
+  resetKey = 0,
   size = "flexible",
 }) {
   const containerRef = useRef(null);
@@ -20,37 +20,55 @@ export default function TurnstileWidget({
 
   useEffect(() => {
     let cancelled = false;
+    const container = containerRef.current;
 
     function renderWidget() {
       if (
         cancelled ||
-        !containerRef.current ||
+        !container ||
         !window.turnstile ||
         widgetIdRef.current !== null
       ) {
         return;
       }
 
-      widgetIdRef.current = window.turnstile.render(containerRef.current, {
+      if (!SITE_KEY) {
+        callbacksRef.current.onError?.(
+          "Turnstile site key is missing. Check VITE_TURNSTILE_SITE_KEY.",
+        );
+        return;
+      }
+
+      // Clear any leftover Turnstile DOM nodes before rendering a fresh widget.
+      container.innerHTML = "";
+
+      widgetIdRef.current = window.turnstile.render(container, {
         sitekey: SITE_KEY,
         theme: "light",
         size,
 
         callback: (token) => {
-          callbacksRef.current.onTokenChange(token);
-          callbacksRef.current.onError("");
+          callbacksRef.current.onTokenChange?.(token || "");
+          callbacksRef.current.onError?.("");
         },
 
         "expired-callback": () => {
-          callbacksRef.current.onTokenChange("");
-          callbacksRef.current.onError(
+          callbacksRef.current.onTokenChange?.("");
+          callbacksRef.current.onError?.(
             "Your security verification expired. Please verify again.",
           );
         },
 
+        "timeout-callback": () => {
+          callbacksRef.current.onTokenChange?.("");
+          callbacksRef.current.onError?.(
+            "Security verification timed out. Please try again.",
+          );
+        },
+
         "error-callback": () => {
-          callbacksRef.current.onTokenChange("");
-          callbacksRef.current.onError(
+          callbacksRef.current.onTokenChange?.("");
+          callbacksRef.current.onError?.(
             "Unable to load security verification. Please try again.",
           );
           return true;
@@ -69,14 +87,14 @@ export default function TurnstileWidget({
       script.defer = true;
     }
 
-    script.addEventListener("load", renderWidget);
-    script.addEventListener("error", handleScriptError);
-
     function handleScriptError() {
-      callbacksRef.current.onError(
+      callbacksRef.current.onError?.(
         "Security verification could not be loaded. Please refresh and try again.",
       );
     }
+
+    script.addEventListener("load", renderWidget);
+    script.addEventListener("error", handleScriptError);
 
     // The script may already be loaded from an earlier render.
     if (window.turnstile) {
@@ -91,11 +109,26 @@ export default function TurnstileWidget({
       script.removeEventListener("error", handleScriptError);
 
       if (widgetIdRef.current !== null && window.turnstile) {
-        window.turnstile.remove(widgetIdRef.current);
+        try {
+          window.turnstile.remove(widgetIdRef.current);
+        } catch {
+          // Ignore removal errors if the iframe was already torn down.
+        }
         widgetIdRef.current = null;
+      }
+
+      if (container) {
+        container.innerHTML = "";
       }
     };
   }, [size]);
+
+  useEffect(() => {
+    if (resetKey > 0 && widgetIdRef.current !== null && window.turnstile) {
+      callbacksRef.current.onTokenChange?.("");
+      window.turnstile.reset(widgetIdRef.current);
+    }
+  }, [resetKey]);
 
   return (
     <div className={size === "flexible" ? "w-full" : "inline-block max-w-full"}>

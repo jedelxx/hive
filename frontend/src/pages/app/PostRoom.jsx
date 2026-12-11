@@ -8,7 +8,6 @@ import { submitListing } from "../../services/api";
 import { formatPesoWhole } from "../../utils/formatters";
 import { playButtonSound } from "../../utils/buttonSound";
 
-
 // Only verified Keepers can open this page (see config/navItems.js and
 // components/RoleRoute.jsx).
 export default function PostRoom() {
@@ -26,7 +25,6 @@ export default function PostRoom() {
   }, [posted]);
 
   async function handleSubmit(listing) {
-    // BACKEND PLACEHOLDER: nothing is saved yet (see services/mockApi.js).
     await submitListing(listing);
     setPosted(listing);
   }
@@ -38,7 +36,7 @@ export default function PostRoom() {
   }
 
   return (
-    <div className="flex w-full flex-col lg:h-full lg:min-h-0 lg:overflow-hidden">
+    <div className="flex w-full flex-col">
       {/* Full-width hexagonal "Post a Room" header band */}
       <PageHeader
         variant="band"
@@ -47,7 +45,7 @@ export default function PostRoom() {
       />
 
       {posted ? (
-        <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-5 py-6 sm:px-7">
+        <div className="flex flex-1 items-center justify-center px-5 py-6 sm:px-7">
           <section
             aria-labelledby="posted-title"
             className="mx-auto w-full max-w-3xl rounded-2xl border border-[#D3AF85]/40 bg-[#FFFCF5] p-6 text-center shadow-[0_8px_24px_rgba(66,55,56,0.08)] sm:p-10"
@@ -104,12 +102,11 @@ export default function PostRoom() {
           </section>
         </div>
       ) : (
-        <div className="min-h-0 w-full flex-1 px-4 py-4 pb-20 sm:px-6 lg:overflow-hidden lg:py-4 lg:pb-4">
+        <div className="w-full flex-1 px-4 py-4 pb-20 sm:px-6 lg:py-4 lg:pb-8">
           <ListingForm
             key={formKey}
             onSubmit={handleSubmit}
             submitLabel="Publish Listing"
-            fitViewport
           />
         </div>
       )}
