@@ -54,13 +54,13 @@ const DEFAULT_VALUES = {
   houseRules: [],
 };
 
-// Which field to focus first when the form has errors (top to bottom).
+// Which field to focus first when the form has errors (matches visual DOM order).
 const FIELD_ORDER = [
   ["propertyName", "post-location"],
   ["title", "post-title"],
-  ["noTenant", "post-max-tenants"],
   ["monthlyRent", "post-rent"],
   ["assocDues", "post-dues"],
+  ["noTenant", "post-max-tenants"],
   ["advanceMonths", "post-advance"],
   ["depositMonths", "post-deposit"],
   ["photos", "post-photos"],
@@ -126,15 +126,39 @@ function controlProps(id, error, required = false) {
 }
 
 // Label + control + hint + error message.
-function Field({ id, label, required, optional, hint, error, children }) {
+function Field({
+  id,
+  label,
+  required,
+  optional,
+  compactOptional = false,
+  singleLineLabel = false,
+  hint,
+  error,
+  children,
+}) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <label htmlFor={id} className={labelClass}>
+      <label
+        htmlFor={id}
+        className={`${labelClass} leading-snug ${
+          singleLineLabel ? "sm:whitespace-nowrap" : ""
+        }`}
+      >
         {label}
         {required && <span aria-hidden="true"> *</span>}
-        {optional && (
-          <span className="font-normal text-[#8A7C76]"> (optional)</span>
-        )}
+        {optional &&
+          (compactOptional ? (
+            <>
+              <span aria-hidden="true" className="font-normal text-[#8A7C76]">
+                {" "}
+                (opt.)
+              </span>
+              <span className="sr-only"> (optional)</span>
+            </>
+          ) : (
+            <span className="font-normal text-[#8A7C76]"> (optional)</span>
+          ))}
       </label>
       {children}
       {hint && (
@@ -276,7 +300,7 @@ export default function ListingForm({
     <form
       onSubmit={handleSubmit}
       noValidate
-      className={`grid w-full grid-cols-1 gap-4 lg:grid-cols-[1fr_1.25fr_1fr] lg:items-stretch lg:gap-5 ${
+      className={`grid w-full grid-cols-1 gap-4 lg:grid-cols-[1fr_1.45fr_1fr] lg:items-stretch lg:gap-5 ${
         fitViewport ? "lg:h-full lg:min-h-0" : ""
       }`}
     >
@@ -412,11 +436,12 @@ export default function ListingForm({
           />
         </Field>
 
-        <div className="grid gap-2.5 sm:grid-cols-3">
+        <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
           <Field
             id="post-purpose"
             label="Purpose"
             required
+            singleLineLabel
             hint={
               values.purpose === "Sharer"
                 ? "Unlocks Find a Beestie! once verified."
@@ -436,7 +461,12 @@ export default function ListingForm({
             </select>
           </Field>
 
-          <Field id="post-furnishing" label="Furnishing" required>
+          <Field
+            id="post-furnishing"
+            label="Furnishing"
+            required
+            singleLineLabel
+          >
             <select
               {...controlProps("post-furnishing", "", true)}
               value={values.furnish}
@@ -449,29 +479,14 @@ export default function ListingForm({
               ))}
             </select>
           </Field>
-
-          <Field
-            id="post-max-tenants"
-            label="Max Tenants"
-            required
-            error={errors.noTenant}
-          >
-            <input
-              {...controlProps("post-max-tenants", errors.noTenant, true)}
-              type="number"
-              inputMode="numeric"
-              min="1"
-              value={values.noTenant}
-              onChange={(event) => updateField("noTenant", event.target.value)}
-            />
-          </Field>
         </div>
 
-        <div className="grid gap-2.5 sm:grid-cols-2">
+        <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-2">
           <Field
             id="post-rent"
             label="Monthly Rent (₱)"
             required
+            singleLineLabel
             error={errors.monthlyRent}
           >
             <input
@@ -491,6 +506,8 @@ export default function ListingForm({
             id="post-dues"
             label="Association Dues (₱)"
             optional
+            compactOptional
+            singleLineLabel
             error={errors.assocDues}
           >
             <input
@@ -502,11 +519,31 @@ export default function ListingForm({
               onChange={(event) => updateField("assocDues", event.target.value)}
             />
           </Field>
+        </div>
+
+        <div className="grid grid-cols-1 items-start gap-3 sm:grid-cols-3">
+          <Field
+            id="post-max-tenants"
+            label="Max Tenants"
+            required
+            singleLineLabel
+            error={errors.noTenant}
+          >
+            <input
+              {...controlProps("post-max-tenants", errors.noTenant, true)}
+              type="number"
+              inputMode="numeric"
+              min="1"
+              value={values.noTenant}
+              onChange={(event) => updateField("noTenant", event.target.value)}
+            />
+          </Field>
 
           <Field
             id="post-advance"
-            label="Advance Payment (Months)"
+            label="Advance (Mos.)"
             required
+            singleLineLabel
             error={errors.advanceMonths}
           >
             <input
@@ -523,8 +560,9 @@ export default function ListingForm({
 
           <Field
             id="post-deposit"
-            label="Security Deposit (Months)"
+            label="Deposit (Mos.)"
             required
+            singleLineLabel
             error={errors.depositMonths}
           >
             <input
@@ -628,7 +666,7 @@ export default function ListingForm({
             </p>
           )}
 
-          <div className={`flex justify-end ${fitViewport ? "lg:pr-44" : ""}`}>
+          <div className="flex justify-end">
             <button
               type="submit"
               disabled={isSubmitting}

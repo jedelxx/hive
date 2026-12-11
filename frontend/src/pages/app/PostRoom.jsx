@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { CheckCircle2 } from "lucide-react";
+import beeIcon from "../../assets/bee.svg";
 import HiveButton from "../../components/HiveButton";
 import ListingForm from "../../components/ListingForm";
 import PageHeader from "../../components/PageHeader";
@@ -26,7 +27,6 @@ export default function PostRoom() {
   }, [posted]);
 
   async function handleSubmit(listing) {
-    // BACKEND PLACEHOLDER: nothing is saved yet (see services/mockApi.js).
     await submitListing(listing);
     setPosted(listing);
   }
@@ -39,9 +39,18 @@ export default function PostRoom() {
 
   return (
     <div className="flex w-full flex-col lg:h-full lg:min-h-0 lg:overflow-hidden">
-      {/* Full-width hexagonal "Post a Room" header band */}
+      {/* Full-width edge-to-edge hexagonal "Post a Room" header band */}
       <PageHeader
         variant="band"
+        containerClassName="mx-auto w-full max-w-7xl px-4 sm:px-6"
+        icon={
+          <img
+            src={beeIcon}
+            alt=""
+            aria-hidden="true"
+            className="h-9 w-9 object-contain sm:h-10 sm:w-10"
+          />
+        }
         title="Post a Room"
         subtitle="Publish a room or bedspace listing."
       />
@@ -104,13 +113,15 @@ export default function PostRoom() {
           </section>
         </div>
       ) : (
-        <div className="min-h-0 w-full flex-1 px-4 py-4 pb-20 sm:px-6 lg:overflow-hidden lg:py-4 lg:pb-4">
-          <ListingForm
-            key={formKey}
-            onSubmit={handleSubmit}
-            submitLabel="Publish Listing"
-            fitViewport
-          />
+        <div className="min-h-0 w-full flex-1 overflow-y-auto overscroll-contain px-4 py-4 pb-20 sm:px-6 lg:py-4 lg:pb-6">
+          <div className="mx-auto w-full max-w-7xl lg:h-full lg:min-h-0">
+            <ListingForm
+              key={formKey}
+              onSubmit={handleSubmit}
+              submitLabel="Publish Listing"
+              fitViewport
+            />
+          </div>
         </div>
       )}
     </div>

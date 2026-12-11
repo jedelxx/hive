@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, Send, Trash2, X } from "lucide-react";
 import hiveMascot from "../assets/hive-mascot.PNG";
 import { canUserAccess, findNavItem } from "../config/navItems";
@@ -232,6 +232,19 @@ export default function BuzzBotWidget() {
     };
   }
 
+  const handleClose = useCallback(() => {
+    playButtonSound();
+    setIsOpen(false);
+    requestAnimationFrame(() => {
+      launcherRef.current?.focus();
+    });
+  }, []);
+
+  const handleOpen = useCallback(() => {
+    playButtonSound();
+    setIsOpen(true);
+  }, []);
+
   useEffect(() => {
     if (isOpen) inputRef.current?.focus();
   }, [isOpen]);
@@ -241,25 +254,19 @@ export default function BuzzBotWidget() {
 
     function handleKeyDown(event) {
       if (event.key === "Escape") {
-        setIsOpen(false);
-        launcherRef.current?.focus();
+        handleClose();
       }
     }
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen]);
+  }, [isOpen, handleClose]);
 
   useEffect(() => {
     if (isOpen && logRef.current) {
       logRef.current.scrollTop = logRef.current.scrollHeight;
     }
   }, [messages, isSending, isOpen]);
-
-  function handleToggle() {
-    playButtonSound();
-    setIsOpen((open) => !open);
-  }
 
   function handleClear() {
     chatVersion.current += 1;
@@ -308,141 +315,167 @@ export default function BuzzBotWidget() {
   }
 
   return (
-    <div className="pointer-events-none fixed bottom-0 right-0 top-16 z-40 flex lg:pointer-events-auto lg:relative lg:bottom-auto lg:right-auto lg:top-auto lg:z-20 lg:h-full lg:shrink-0 [&>*]:pointer-events-auto">
-      {/* Unified Bottom-Right "Ask BuzzBot" Oblong Pill Launcher */}
+    <>
+      {/* Centered Right-Edge Vertical Tab Trigger (hidden completely while drawer is open so it never overlaps or intercepts clicks) */}
       <button
         ref={launcherRef}
         type="button"
-        onClick={handleToggle}
+        onClick={handleOpen}
         aria-expanded={isOpen}
         aria-controls="buzzbot-window"
-        aria-hidden={isOpen}
-        tabIndex={isOpen ? -1 : undefined}
-        className={`fixed bottom-5 right-5 z-50 inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#B8750D] bg-linear-to-b from-[#FFF0A6] via-[#F4B315] to-[#E59312] px-4 py-2.5 font-manrope text-sm font-bold text-[#1A141A] shadow-[0_4px_16px_rgba(66,55,56,0.22)] transition-all duration-200 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E5915] focus-visible:ring-offset-2 motion-reduce:transition-none ${
-          isOpen ? "pointer-events-none translate-y-2 opacity-0" : ""
-        }`}
+        aria-label="Open BuzzBot AI Assistant"
+        title="Ask BuzzBot"
+        className={
+          isOpen
+            ? "hidden"
+            : "fixed right-0 top-1/2 z-40 flex -translate-y-1/2 flex-col items-center justify-center gap-2 rounded-l-xl border border-r-0 border-[#B8750D] bg-linear-to-b from-[#FFF0A6] via-[#F4B315] to-[#E59312] px-2 py-3.5 text-[#1A141A] shadow-[-4px_4px_16px_rgba(66,55,56,0.22)] transition-all duration-200 hover:pr-3 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E5915] focus-visible:ring-offset-2 motion-reduce:transition-none"
+        }
       >
-        <ChevronLeft size={16} strokeWidth={2.5} aria-hidden="true" />
-        <BuzzBotIcon className="h-5 w-5 border border-[#FFFCF5]/80" />
-        <span>Ask BuzzBot</span>
+        <ChevronLeft size={14} strokeWidth={2.6} aria-hidden="true" />
+        <BuzzBotIcon className="h-6 w-6 border border-[#FFFCF5]/80" />
+        <span className="[writing-mode:vertical-rl] rotate-180 font-barlow text-xs font-extrabold uppercase tracking-wider leading-none">
+          BuzzBot
+        </span>
       </button>
 
-      {/* Unified Page-Fit Slide-Out Side Section */}
+      {/* Mobile / Tablet Outside-Click Backdrop */}
+      {isOpen && (
+        <div
+          aria-hidden="true"
+          onClick={handleClose}
+          className="fixed inset-0 top-16 z-30 bg-[#1A141A]/30 backdrop-blur-[1px] lg:hidden"
+        />
+      )}
+
+      {/* Docked Slide-Out Drawer Container */}
       <div
-        id="buzzbot-window"
-        aria-hidden={!isOpen}
-        inert={!isOpen ? "" : undefined}
-        className={`h-full overflow-hidden transition-[width] duration-300 ease-in-out motion-reduce:transition-none ${
-          isOpen ? "w-[min(22.5rem,calc(100vw-2.5rem))] sm:w-90" : "w-0"
+        className={`fixed bottom-0 right-0 top-16 z-40 flex lg:relative lg:bottom-auto lg:right-auto lg:top-auto lg:z-20 lg:h-full lg:shrink-0 ${
+          isOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
       >
-        <section
-          aria-label="BuzzBot chat"
-          className="flex h-full w-[min(22.5rem,calc(100vw-2.5rem))] flex-col border-l border-[#D3AF85]/70 bg-[#FFFCF5] shadow-[-8px_0_24px_rgba(66,55,56,0.12)] sm:w-90 lg:shadow-none"
+        {/* Unified Page-Fit Slide-Out Side Section */}
+        <div
+          id="buzzbot-window"
+          aria-hidden={!isOpen}
+          inert={!isOpen ? "" : undefined}
+          className={`h-full overflow-hidden transition-[width] duration-300 ease-in-out motion-reduce:transition-none ${
+            isOpen ? "w-[min(22.5rem,calc(100vw-2.5rem))] sm:w-90" : "w-0"
+          }`}
         >
-          {/* Sticky Header */}
-          <header className="flex shrink-0 items-center justify-between gap-2 bg-[#E59312] px-4 py-3 text-[#1A141A]">
-            <div className="flex min-w-0 items-center gap-2.5">
-              <BuzzBotIcon className="h-9 w-9 border border-[#FFFCF5]/70" />
-              <p className="min-w-0 truncate font-barlow text-lg font-extrabold leading-none">
-                BuzzBot{" "}
-                <span className="font-manrope text-xs font-semibold">
-                  HIVE AI Assistant
-                </span>
-              </p>
-            </div>
-
-            <div className="flex shrink-0 items-center gap-1">
-              <button
-                type="button"
-                onClick={handleClear}
-                aria-label="Clear chat"
-                title="Clear chat"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[#1A141A]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A141A]"
-              >
-                <Trash2 size={18} aria-hidden="true" />
-              </button>
-
-              <button
-                type="button"
-                onClick={handleToggle}
-                aria-label="Collapse BuzzBot"
-                title="Close BuzzBot"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[#1A141A]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A141A]"
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
-            </div>
-          </header>
-
-          {/* Scrollable Messages */}
-          <div
-            ref={logRef}
-            role="log"
-            aria-live="polite"
-            aria-label="BuzzBot conversation"
-            tabIndex={0}
-            className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#FFF9E8]/60 p-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8E5915] [scrollbar-gutter:stable]"
+          <section
+            aria-label="BuzzBot chat"
+            className="flex h-full w-[min(22.5rem,calc(100vw-2.5rem))] flex-col border-l border-[#D3AF85]/70 bg-[#FFFCF5] shadow-[-8px_0_24px_rgba(66,55,56,0.12)] sm:w-90 lg:shadow-none"
           >
-            {messages.map((message) => (
-              <Bubble
-                key={message.id}
-                message={message}
-                persona={persona}
-                onQuickPrompt={(prompt) => sendPrompt(prompt)}
-              />
-            ))}
-
-            {isSending && (
-              <div role="status" className="flex justify-start">
-                <span className="sr-only">BuzzBot is typing</span>
-                <div
-                  aria-hidden="true"
-                  className="flex gap-1 rounded-2xl rounded-bl-md border border-[#D3AF85]/40 bg-white px-4 py-3"
-                >
-                  {[0, 150, 300].map((delay) => (
-                    <span
-                      key={delay}
-                      style={{ animationDelay: `${delay}ms` }}
-                      className="h-2 w-2 rounded-full bg-[#D3AF85] motion-safe:animate-bounce"
-                    />
-                  ))}
-                </div>
+            {/* Sticky Header */}
+            <header className="flex shrink-0 items-center justify-between gap-2 bg-[#E59312] px-4 py-3 text-[#1A141A]">
+              <div className="flex min-w-0 items-center gap-2.5">
+                <BuzzBotIcon className="h-9 w-9 border border-[#FFFCF5]/70" />
+                <p className="min-w-0 truncate font-barlow text-lg font-extrabold leading-none">
+                  BuzzBot{" "}
+                  <span className="font-manrope text-xs font-semibold">
+                    HIVE AI Assistant
+                  </span>
+                </p>
               </div>
-            )}
-          </div>
-          {/* Pinned Input Bar */}
-          <form
-            onSubmit={handleSubmit}
-            className="flex shrink-0 items-center gap-2 border-t border-[#D3AF85]/40 bg-[#FFFCF5] p-3"
-          >
-            <label htmlFor="buzzbot-input" className="sr-only">
-              Ask BuzzBot about HIVE
-            </label>
 
-            <input
-              id="buzzbot-input"
-              ref={inputRef}
-              type="text"
-              value={text}
-              onChange={(event) => setText(event.target.value)}
-              maxLength={MAX_LENGTH}
-              autoComplete="off"
-              placeholder="Ask me about HIVE..."
-              className="h-11 min-w-0 flex-1 rounded-xl border border-[#D3AF85]/50 bg-white px-3.5 font-manrope text-sm text-[#1A141A] outline-none transition-colors placeholder:text-[#B5A69A] focus:border-[#F4B315]"
-            />
+              <div className="flex shrink-0 items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={handleClear}
+                  aria-label="Clear chat"
+                  title="Clear chat"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[#1A141A]/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A141A]"
+                >
+                  <Trash2 size={17} aria-hidden="true" />
+                </button>
 
-            <button
-              type="submit"
-              disabled={!text.trim() || isSending}
-              aria-label="Send message"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E59312] text-[#1A141A] transition-colors hover:bg-[#F4B315] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E5915] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+                <button
+                  type="button"
+                  onClick={handleClose}
+                  aria-label="Close BuzzBot"
+                  title="Close BuzzBot"
+                  className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#1A141A]/20 bg-[#FFF9E8]/40 text-[#1A141A] transition-colors hover:bg-[#FFF9E8]/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1A141A]"
+                >
+                  <X size={18} strokeWidth={2.5} aria-hidden="true" />
+                </button>
+              </div>
+            </header>
+
+            {/* Scrollable Messages */}
+            <div
+              ref={logRef}
+              role="log"
+              aria-live="polite"
+              aria-label="BuzzBot conversation"
+              tabIndex={0}
+              className="min-h-0 flex-1 space-y-3 overflow-y-auto overscroll-contain bg-[#FFF9E8]/60 p-3 outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8E5915] [scrollbar-gutter:stable]"
             >
-              <Send size={18} aria-hidden="true" />
-            </button>
-          </form>
-        </section>
+              {messages.map((message) => (
+                <Bubble
+                  key={message.id}
+                  message={message}
+                  persona={persona}
+                  onQuickPrompt={(prompt) => sendPrompt(prompt)}
+                />
+              ))}
+
+              {isSending && (
+                <div role="status" className="flex justify-start">
+                  <span className="sr-only">BuzzBot is typing</span>
+                  <div
+                    aria-hidden="true"
+                    className="flex gap-1 rounded-2xl rounded-bl-md border border-[#D3AF85]/40 bg-white px-4 py-3"
+                  >
+                    {[0, 150, 300].map((delay) => (
+                      <span
+                        key={delay}
+                        style={{ animationDelay: `${delay}ms` }}
+                        className="h-2 w-2 rounded-full bg-[#D3AF85] motion-safe:animate-bounce"
+                      />
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
+            {/* Pinned Input Bar */}
+            <form
+              onSubmit={handleSubmit}
+              className="flex shrink-0 items-center gap-2 border-t border-[#D3AF85]/40 bg-[#FFFCF5] p-3"
+            >
+              <label htmlFor="buzzbot-input" className="sr-only">
+                Ask BuzzBot about HIVE
+              </label>
+
+              <input
+                id="buzzbot-input"
+                ref={inputRef}
+                type="text"
+                value={text}
+                onChange={(event) => setText(event.target.value)}
+                onKeyDown={(event) => {
+                  if (event.key === "Enter" && event.nativeEvent?.isComposing) {
+                    event.preventDefault();
+                  }
+                }}
+                maxLength={MAX_LENGTH}
+                autoComplete="off"
+                enterKeyHint="send"
+                placeholder="Ask me about HIVE..."
+                className="h-11 min-w-0 flex-1 rounded-xl border border-[#D3AF85]/50 bg-white px-3.5 font-manrope text-sm text-[#1A141A] outline-none transition-colors placeholder:text-[#B5A69A] focus:border-[#F4B315]"
+              />
+
+              <button
+                type="submit"
+                disabled={!text.trim() || isSending}
+                aria-label="Send message"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#E59312] text-[#1A141A] transition-colors hover:bg-[#F4B315] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8E5915] focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <Send size={18} aria-hidden="true" />
+              </button>
+            </form>
+          </section>
+        </div>
       </div>
-    </div>
+    </>
   );
 }
