@@ -115,8 +115,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             transform-origin: top center;
             animation: hiveSway 5s ease-in-out infinite;
         }
-
-        /* Centered 2-Column Split */
         .login-main {
             position: relative;
             z-index: 20;

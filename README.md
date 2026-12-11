@@ -43,39 +43,23 @@
 
 ```text
 hive/
-├── api/                         # PHP JSON & multipart REST endpoints
-│   ├── _bootstrap.php           # DB connection, session auth, JSON helpers
-│   ├── admin.php                # Admin moderation, verification, & report resolution
-│   ├── beesties.php             # Roommate ("Beestie") matching endpoints
-│   ├── buzzbot.php              # BuzzBot AI assistant endpoint
-│   ├── edit_listing.php         # Edit existing listing details & photos
+├── api/
 │   ├── forgot_password.php      # Step 1: Generate & email 6-digit recovery OTP
 │   ├── verify_reset_otp.php     # Step 2: Verify OTP & issue short-lived reset token
-│   ├── reset_password.php       # Step 3: Validate reset token & update password_hash
-│   ├── listings.php             # Public available listings & coordinate resolver
-│   ├── login.php / signup.php / logout.php / me.php
-│   ├── messages.php             # Real-time messaging & Brevo SMTP notifications
-│   ├── my_listings.php          # Keeper listing management & status updates
-│   ├── post_listing.php         # Create new property & room listing
-│   ├── reports.php              # Listing fraud reporting
-│   ├── reviews.php              # Tenant ratings & proof uploads
-│   ├── room_details.php         # Single listing details & verified reviews
-│   └── settings.php             # Profile updates & ID/COR multipart re-uploads
-├── frontend/                    # React + Vite SPA source
-│   ├── src/
-│   │   ├── components/          # Reusable UI components, modals, filters, skeletons
-│   │   ├── context/             # Session state provider
-│   │   ├── hooks/               # Custom data-fetching hooks
-│   │   ├── pages/               # HivesHub, HivesMap, MyListings, Settings, AdminDashboard, etc.
-│   │   ├── services/api.js      # Frontend API client
-│   │   └── utils/               # Filter rules (`listingFilters.js`), sound helpers
-│   └── dist/                    # Production build output
+│   └── reset_password.php       # Step 3: Validate reset token & update password_hash
+├── admin_dashboard.php          # ID & PUP COR verification panel
+├── chat.php                     # Real-time AJAX messaging & thread hub
+├── chatbot_widget.php           # BuzzBot AI assistant UI & Gemini endpoint
 ├── config_secrets.example.php   # Safe environment/API key template
 ├── db_connect.php               # MySQLi connection & Asia/Manila timezone config
+├── hives_hub.php                # Main student housing feed & search filters
+├── login.php / register.php     # Authentication & role onboarding
 ├── mailer.php                   # PHPMailer + Brevo SMTP HTML email & OTP sender
+├── my_listings.php              # Keeper listing editor & R2 photo manager
+├── post_listing.php             # New listing creation form
 ├── r2_storage.php               # Cloudflare R2 upload, delete & signed URL helpers
-├── hive_pup_db.sql              # MySQL database schema & seed data
-├── .htaccess                    # Apache rewrite rules for React SPA & `/api` routing
+├── room_details.php             # Detailed room view & inquiry launcher
+├── settings.php                 # Account & profile settings
 ├── CHANGELOG.md                 # Version release notes
 └── composer.json                # PHP dependencies (AWS SDK, PHPMailer)
 ```
@@ -87,9 +71,8 @@ hive/
 ### 1. Prerequisites
 * **XAMPP** (Apache + MySQL/MariaDB + PHP 8.1+)
 * **Composer** (PHP dependency manager)
-* **Node.js 18+ and npm** (for building the React frontend)
 
-### 2. Clone & Install Backend Dependencies
+### 2. Clone & Install Dependencies
 Place the repository inside your XAMPP `htdocs` directory and install Composer packages (`aws/aws-sdk-php` and `phpmailer/phpmailer`):
 
 ```bash
@@ -97,27 +80,3 @@ git clone [https://github.com/jedelxx/hive.git](https://github.com/jedelxx/hive.
 cd C:\xampp\htdocs\hive
 composer install
 ```
-
-### 3. Database & Secrets Configuration
-1. Start **Apache** and **MySQL** in XAMPP.
-2. Open **phpMyAdmin**, create the `hive_pup_db` database, and import `hive_pup_db.sql`.
-3. Copy `config_secrets.example.php` to `config_secrets.php` and fill in your local/cloud credentials:
-   * **MySQL (`db_connect.php`):** Host, username, password, and `hive_pup_db`.
-   * **Cloudflare R2 (`r2_storage.php`):** Bucket name, account endpoint, access key, and secret key.
-   * **Brevo SMTP (`mailer.php`):** `smtp-relay.brevo.com`, port `587`, sender email, and SMTP key.
-   * **Gemini API (`api/buzzbot.php`):** Google Gemini API key.
-
-### 4. Frontend Setup & Build
-1. Install npm packages inside `frontend/`:
-   ```bash
-   cd frontend
-   npm install
-   ```
-2. Run the Vite development server:
-   ```bash
-   npm run dev
-   ```
-3. Or build the production SPA bundle into `frontend/dist/` for Apache / single-root hosting:
-   ```bash
-   npm run build
-   ```

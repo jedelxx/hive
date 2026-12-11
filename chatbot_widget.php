@@ -1,22 +1,4 @@
 <?php
-/**
- * chatbot_widget.php — Floating Chat Widget for HIVE (Hardened v2)
- * 
- * Include this file at the bottom of any page to add the BuzzBot
- * chatbot widget (floating bubble in the bottom-right corner).
- * 
- * SECURITY MODEL:
- * - Generates a CSRF token stored in $_SESSION and embedded in the widget
- * - Frontend sends ONLY the current message + token (no history)
- * - Conversation history is managed entirely server-side
- * 
- * PREREQUISITE: The parent page must have called session_start() before
- * including this file (all your pages already do this).
- * 
- * Usage: Add this line before </body> in any page:
- *   <?php include 'chatbot_widget.php'; ?>
- */
-
 // Ensure session is started (safe to call even if already started)
 if (session_status() === PHP_SESSION_NONE) {
     session_start();

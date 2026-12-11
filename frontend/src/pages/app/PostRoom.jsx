@@ -9,7 +9,6 @@ import { submitListing } from "../../services/api";
 import { formatPesoWhole } from "../../utils/formatters";
 import { playButtonSound } from "../../utils/buttonSound";
 
-
 // Only verified Keepers can open this page (see config/navItems.js and
 // components/RoleRoute.jsx).
 export default function PostRoom() {
@@ -56,7 +55,7 @@ export default function PostRoom() {
       />
 
       {posted ? (
-        <div className="flex min-h-0 flex-1 items-center justify-center overflow-y-auto px-5 py-6 sm:px-7">
+        <div className="flex flex-1 items-center justify-center px-5 py-6 sm:px-7">
           <section
             aria-labelledby="posted-title"
             className="mx-auto w-full max-w-3xl rounded-2xl border border-[#D3AF85]/40 bg-[#FFFCF5] p-6 text-center shadow-[0_8px_24px_rgba(66,55,56,0.08)] sm:p-10"

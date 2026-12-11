@@ -23,7 +23,6 @@ export default function AppLayout() {
   const isFixedHubLayout = location.pathname === "/hives";
   const isRoomDetailsLayout = location.pathname.startsWith("/hives/");
   const isBeestiesLayout = location.pathname === "/beesties";
-  const isPostRoomLayout = location.pathname === "/post-room";
   const isMyListingsLayout = location.pathname === "/my-listings";
   const isSettingsLayout = location.pathname === "/settings";
   const isMessagesLayout = location.pathname === "/messages";
@@ -32,7 +31,6 @@ export default function AppLayout() {
     isFixedHubLayout ||
     isRoomDetailsLayout ||
     isBeestiesLayout ||
-    isPostRoomLayout ||
     isMyListingsLayout ||
     isSettingsLayout ||
     isMessagesLayout;
